@@ -7,9 +7,6 @@ pydantic>=2.0.0,<3.0.0
 
 # ASR Core & Dependencies
 faster-whisper>=1.0.1,<1.1.0
-# Specify torch version compatible with TTS dependency (CSM requires 2.4.0)
-torch==2.4.0 --extra-index-url https://download.pytorch.org/whl/cu121
-torchaudio==2.4.0 --extra-index-url https://download.pytorch.org/whl/cu121
 ctranslate2>=4.0.0,<4.4.0
 
 # Audio Handling
@@ -25,3 +22,6 @@ httpx>=0.27.0
 
 # Match TTS requirement for consistency (indirect dependencies)
 transformers==4.49.0
+
+# NOTE: torch and torchaudio are installed in the Dockerfile to ensure we pull
+#       a build with CUDA sm_120 support for RTX 5090 GPUs.
