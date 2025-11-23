@@ -1,8 +1,7 @@
 # backend/tts/Dockerfile
-ARG BASE_IMAGE=nvidia/cuda:12.1.1-runtime-ubuntu22.04
+ARG BASE_IMAGE=pytorch/pytorch:2.7.0-cuda12.8-cudnn9-runtime
 FROM ${BASE_IMAGE}
 
-ARG PYTHON_VERSION=3.10
 ARG USER_ID=1000
 ARG GROUP_ID=1000
 ARG USERNAME=appuser
@@ -14,11 +13,8 @@ WORKDIR /app
 RUN groupadd -g ${GROUP_ID} ${GROUPNAME} && \
     useradd -u ${USER_ID} -g ${GROUP_ID} -ms /bin/bash ${USERNAME}
 
-# Install Python, venv, pip, essential build tools, git, AND curl
+# Install essential build tools, git, curl
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    python${PYTHON_VERSION} \
-    python${PYTHON_VERSION}-venv \
-    python${PYTHON_VERSION}-dev \
     build-essential \
     git \
     curl \
@@ -45,11 +41,6 @@ RUN case ${TARGETARCH} in \
 # --- END: Added websocat installation ---
 
 
-# Create and activate virtual environment
-ENV VENV_PATH=/app/.venv
-RUN python${PYTHON_VERSION} -m venv ${VENV_PATH}
-ENV PATH="${VENV_PATH}/bin:$PATH"
-
 # Set cache directory for Hugging Face (and potentially pip)
 ENV HF_HOME=/cache/huggingface
 ENV PIP_CACHE_DIR=/cache/pip
@@ -67,9 +58,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # Copy and install Python requirements
 COPY requirements.txt .
-RUN . ${VENV_PATH}/bin/activate && \
-    pip install --no-cache-dir --upgrade pip setuptools wheel && \
-    pip install --no-cache-dir -r requirements.txt
+RUN python -m pip install --no-cache-dir --upgrade pip setuptools wheel && \
+    python -m pip install --no-cache-dir -r requirements.txt && \
+    python -m pip install --no-cache-dir --force-reinstall --upgrade \
+        torch==2.7.0+cu128 torchaudio==2.7.0+cu128 --index-url https://download.pytorch.org/whl/cu128
 
 # Copy application code
 COPY csm_utils ./csm_utils

@@ -169,6 +169,29 @@ services:
       retries: 3
       start_period: 10s # Orchestrator itself starts fast
 
+  frontend:
+    build: 
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:1420"
+    environment:
+      - NODE_ENV=development
+      - VITE_API_URL=http://orchestrator:${ORCHESTRATOR_PORT}
+    depends_on:
+      tts:
+        condition: service_healthy
+      llm:
+        condition: service_healthy
+      asr:
+        condition: service_healthy
+      orchestrator:
+        condition: service_healthy
+    container_name: voice-assistant-frontend
+    restart: unless-stopped
+    networks:
+      - voice-assistant-net
+
 networks:
   voice-assistant-net:
     driver: bridge
